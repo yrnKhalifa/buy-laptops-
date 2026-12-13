@@ -82,7 +82,8 @@ footer button{background:none;border:0;color:var(--accent);font-size:.85rem;text
 .plist li{margin-bottom:6px}
 .overlay.center .declined{margin:0 0 12px}
 .diag{background:#fef3f2;color:#b42318;padding:10px 14px;font-size:.85rem;word-break:break-word}
-.mark{height:40px;width:auto;display:block;flex:none}
+.mark{height:34px;width:auto;display:block;flex:none}
+.brand{display:flex;align-items:center;gap:7px;min-width:0}
 .logo{min-width:0}
 .hbtns{gap:7px;flex:none}
 .cartbtn{padding:9px 12px;font-size:.88rem}
