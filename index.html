@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LaptopHub – Laptops & Tech</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="diag" id="diag" hidden></div>
+<noscript><div class="diag">Please turn on JavaScript to see the products.</div></noscript>
+<script>
+function showDiag(t){var d=document.getElementById("diag");if(d){d.hidden=false;d.textContent=t;}}
+window.onerror=function(m,s,l){showDiag("Problem: "+m+" (line "+l+")");};
+window.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="SCRIPT"&&t.src&&t.src.indexOf("photos-")<0)showDiag("Could not load: "+t.src.split("/").pop());},true);
+</script>
+<header>
+  <div class="logo" id="logo">LaptopHub</div>
+  <div class="hbtns">
+    <button class="cartbtn" id="openCart">Order list (<span id="count">0</span>)</button>
+    <a class="wabtn" id="waTop" href="#" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Quality laptops &amp; tech, honest prices.</h1>
+  <p>Browse laptops and other products, then send your order on WhatsApp.</p>
+  <div class="badges"><span>💻 Wide selection</span><span>💬 Order on WhatsApp</span><span>🔎 Request any product</span></div>
+  <div class="cta">
+    <button class="btn p" data-go="shop">Browse products</button>
+    <button class="btn s" data-go="request">Request a product</button>
+  </div>
+</section>
+
+<div class="chips" id="chips"></div>
+<div class="tools" id="shop">
+  <input id="q" type="search" placeholder="Search brand, model or specs…">
+  <div class="row">
+    <select id="brand"><option value="">All brands</option></select>
+    <select id="cond"><option value="">Any condition</option></select>
+  </div>
+  <select id="sort"><option value="">Sort: Featured</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option></select>
+</div>
+
+<main class="grid" id="grid"></main>
+
+<section class="request" id="request">
+  <h2>Can’t find what you need?</h2>
+  <p>Describe the laptop or product you want and we’ll reply on WhatsApp.</p>
+  <input id="rName" placeholder="Your name (optional)" autocomplete="name">
+  <textarea id="rText" rows="4" placeholder="e.g. HP laptop, Core i5, 16GB RAM, 512GB SSD, touchscreen"></textarea>
+  <input id="rBudget" placeholder="Your budget (optional)" inputmode="numeric">
+  <a class="wa" id="rSend" href="#" target="_blank" rel="noopener">Send request on WhatsApp</a>
+  <p class="hint" id="rHint"></p>
+</section>
+
+<footer>
+  <div>© <span id="yr"></span> <span id="storeName">LaptopHub</span> · Prices in GH₵ and may change</div>
+  <div class="credit">Website created by <span id="creator">Khalifa</span></div>
+  <div><button id="openPolicy">Policy &amp; Privacy</button></div>
+</footer>
+
+<div class="overlay" id="sheet"><div class="panel">
+  <button class="close" id="closeCart" aria-label="Close">×</button>
+  <h2 style="margin:0 0 6px">Your order list</h2>
+  <div id="items"></div>
+  <div class="total"><span>Total</span><span id="total">GH₵ 0</span></div>
+  <h3 class="sub">How do you want to get it?</h3>
+  <div class="seg"><button data-mode="delivery">🚚 Delivery</button><button data-mode="pickup">🏬 I’ll come to the shop</button></div>
+  <input id="oName" placeholder="Your name" autocomplete="name">
+  <input id="oLoc" placeholder="Your location (town, area, landmark)" hidden>
+  <p class="hint" id="oHint"></p>
+  <a class="wa" id="wa" href="#" target="_blank" rel="noopener">Send order on WhatsApp</a>
+</div></div>
+
+<div class="overlay center" id="policy" role="dialog" aria-modal="true" aria-labelledby="pTitle"><div class="pbox">
+  <h2 id="pTitle">Policy &amp; Privacy</h2>
+  <ul class="plist">
+    <li>We only get what you send us on WhatsApp, like your name and delivery location.</li>
+    <li>We use it only to handle your order or request. We don’t sell it.</li>
+    <li>Prices and stock are confirmed on WhatsApp before you pay.</li>
+    <li>This site saves your choice in your browser. No tracking cookies.</li>
+  </ul>
+  <p class="declined" id="pDeclined" hidden>Please accept to continue using this site.</p>
+  <div class="pbtns" id="pBtns"><button class="ghost" id="pReject">Reject</button><button class="add" id="pAccept">Accept</button></div>
+  <button class="add" id="pClose" style="width:100%" hidden>Close</button>
+</div></div>
+
+<div class="overlay" id="lb"><img id="lbImg" alt="Product photo"></div>
+
+<script src="products.js"></script>
+<script src="app.js"></script>
+<script src="photos-1.js"></script>
+<script src="photos-2.js"></script>
+<script src="photos-3.js"></script>
+<script src="photos-4.js"></script>
+</body>
+</html>
