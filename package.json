@@ -1,0 +1,23 @@
+{
+  "name": "buy-laptops",
+  "version": "1.0.0",
+  "description": "LaptopHub - Laptops & Tech E-commerce Store",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yrnKhalifa/buy-laptops-.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/yrnKhalifa/buy-laptops-/issues"
+  },
+  "homepage": "https://github.com/yrnKhalifa/buy-laptops-#readme",
+  "dependencies": {
+    "@vercel/speed-insights": "^2.1.1"
+  }
+}
