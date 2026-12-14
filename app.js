@@ -41,6 +41,28 @@ function labelPrice(l, n) { return esc(l) + (/\bfor$/i.test(l) ? " " : ": ") + m
 
 render(true);
 
+
+// ---------- drawn pictures for products that have no photo yet ----------
+var BRANDCOL = { "HP": "#0a7fc2", "Dell": "#0f6aa6", "Lenovo": "#d92b21", "Apple": "#4b5563", "Microsoft": "#0a8fd6", "Acer": "#6aa51a", "Asus": "#0b4a8f", "Canon": "#c8102e", "MSI": "#c1121f", "BenQ": "#5b2a86", "D-Link": "#0a5aa8", "TP-Link": "#2a8f5b", "APC": "#2f8f3a" };
+function art(p) {
+  var c = BRANDCOL[p.brand] || "#0a6cff", b = p.brand === "Other" ? "" : esc(p.brand);
+  var t = function (y, s) { return '<text x="100" y="' + y + '" text-anchor="middle" font-size="' + (s || 18) + '" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">' + b + '</text>'; };
+  var open = '<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(p.name) + '">';
+  var g = {
+    "Laptops": '<rect x="44" y="20" width="112" height="76" rx="6" fill="#1f2937"/><rect x="50" y="26" width="100" height="64" rx="3" fill="' + c + '"/>' + t(65, 20) + '<path d="M22 100h156l-9 15a6 6 0 0 1-5 3H36a6 6 0 0 1-5-3z" fill="#aab3bf"/><rect x="84" y="102" width="32" height="4" rx="2" fill="#6b7480"/>',
+    "Desktops & All-in-One": '<rect x="34" y="18" width="132" height="86" rx="7" fill="#e5e9ef" stroke="#c4cbd5"/><rect x="40" y="24" width="120" height="68" rx="3" fill="' + c + '"/>' + t(64, 20) + '<path d="M88 104h24l6 24H82z" fill="#c4cbd5"/><rect x="66" y="126" width="68" height="6" rx="3" fill="#aab3bf"/>',
+    "Monitors": '<rect x="30" y="20" width="140" height="84" rx="6" fill="#1f2937"/><rect x="35" y="25" width="130" height="70" rx="2" fill="' + c + '"/>' + t(66, 20) + '<path d="M90 104h20l4 22H86z" fill="#aab3bf"/><rect x="68" y="124" width="64" height="6" rx="3" fill="#8a94a1"/>',
+    "Phones": '<rect x="68" y="10" width="64" height="130" rx="12" fill="#1f2937"/><rect x="73" y="16" width="54" height="118" rx="8" fill="' + c + '"/><rect x="90" y="19" width="20" height="5" rx="2.5" fill="#1f2937"/><text x="100" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">' + b + '</text>',
+    "Projectors": '<rect x="28" y="48" width="144" height="58" rx="10" fill="#e5e9ef" stroke="#c4cbd5"/><circle cx="72" cy="77" r="20" fill="#1f2937"/><circle cx="72" cy="77" r="12" fill="' + c + '"/><rect x="108" y="64" width="46" height="6" rx="3" fill="#aab3bf"/><rect x="108" y="78" width="30" height="6" rx="3" fill="#aab3bf"/><rect x="48" y="106" width="14" height="8" fill="#8a94a1"/><rect x="138" y="106" width="14" height="8" fill="#8a94a1"/>',
+    "Printers & Scanners": '<rect x="58" y="14" width="84" height="38" rx="3" fill="#fff" stroke="#c4cbd5"/><rect x="30" y="50" width="140" height="58" rx="8" fill="#4b5563"/><rect x="50" y="86" width="100" height="40" rx="3" fill="#fff" stroke="#c4cbd5"/><circle cx="152" cy="68" r="5" fill="' + c + '"/>' + '<rect x="64" y="94" width="72" height="4" rx="2" fill="#c4cbd5"/><rect x="64" y="104" width="52" height="4" rx="2" fill="#c4cbd5"/>',
+    "Networking": '<rect x="30" y="76" width="140" height="36" rx="8" fill="#1f2937"/><circle cx="52" cy="94" r="4" fill="#34d399"/><circle cx="68" cy="94" r="4" fill="' + c + '"/><circle cx="84" cy="94" r="4" fill="#9aa4b2"/><rect x="108" y="88" width="46" height="12" rx="3" fill="#374151"/><path d="M48 76 40 30M100 76V22M152 76l8-46" stroke="#4b5563" stroke-width="6" stroke-linecap="round"/>',
+    "Power & UPS": '<rect x="46" y="22" width="108" height="100" rx="10" fill="#1f2937"/><rect x="54" y="30" width="92" height="30" rx="4" fill="' + c + '"/><path d="M104 36 88 56h12l-4 14 18-22h-12z" fill="#fff"/><circle cx="76" cy="90" r="6" fill="#4b5563"/><circle cx="100" cy="90" r="6" fill="#4b5563"/><circle cx="124" cy="90" r="6" fill="#4b5563"/><rect x="62" y="106" width="76" height="6" rx="3" fill="#4b5563"/>',
+    "Watches": '<rect x="82" y="4" width="36" height="36" rx="6" fill="#4b5563"/><rect x="82" y="110" width="36" height="36" rx="6" fill="#4b5563"/><rect x="58" y="34" width="84" height="82" rx="20" fill="#1f2937"/><rect x="64" y="40" width="72" height="70" rx="15" fill="' + c + '"/><text x="100" y="82" text-anchor="middle" font-size="22" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">10:09</text>',
+    "Parts & Storage": '<rect x="40" y="30" width="120" height="90" rx="8" fill="#9aa4b2"/><rect x="46" y="36" width="108" height="78" rx="5" fill="#cfd6df"/><circle cx="100" cy="75" r="26" fill="#aab3bf"/><circle cx="100" cy="75" r="8" fill="#6b7480"/><path d="M100 75 124 56" stroke="' + c + '" stroke-width="5" stroke-linecap="round"/><rect x="62" y="116" width="76" height="8" fill="#6b7480"/>'
+  };
+  return open + (g[p.cat] || g["Laptops"]) + '</svg>';
+}
+
 // ---------- products ----------
 function filtered() {
   var q = $("q").value.toLowerCase().trim(), b = $("brand").value, c = $("cond").value, s = $("sort").value;
@@ -62,7 +84,7 @@ function card(p) {
       }).join("") + '</div>';
     }
   } else {
-    top = '<div class="pic"><span class="ph">' + (ICONS[p.cat] || "💻") + '</span></div>';
+    top = '<div class="pic art">' + art(p) + '<span class="soon">Photo on request</span></div>';
   }
   var alts = p.alts.map(function (a) { return '<p class="alt">' + (a.l ? labelPrice(a.l, a.p) : money(price(a.p))) + '</p>'; }).join("");
   var more = p.more.length ? '<details><summary>Full details</summary><ul>' + p.more.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></details>" : "";
