@@ -91,3 +91,8 @@ footer button{background:none;border:0;color:var(--accent);font-size:.85rem;text
 .wabtn svg{width:23px;height:23px}
 .pic.art svg{width:72%;height:auto;max-height:86%}
 .soon{position:absolute;bottom:8px;right:10px;font-size:.72rem;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+.promo{background:linear-gradient(90deg,#b42318,#0f7a3d);color:#fff;text-align:center;padding:10px 14px;font-size:.88rem;line-height:1.35}
+.promo strong{display:block;font-size:1rem;letter-spacing:.2px}
+.promo em{display:block;font-style:normal;opacity:.92;font-size:.8rem;margin-top:2px}
+.badge-off{position:absolute;top:8px;left:8px;background:#b42318;color:#fff;font-weight:800;font-size:.78rem;border-radius:999px;padding:3px 9px;z-index:2}
+.price s{font-size:.9rem;font-weight:600;color:var(--muted);margin-left:6px}
