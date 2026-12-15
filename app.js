@@ -4,6 +4,8 @@ var WHATSAPP = "233540441560";   // your number: country code first, no + or spa
 var CURRENCY = "GH₵";
 var MARKUP = 200;                // amount added to every listed price
 var CREATOR = "Khalifa";         // shown in the footer
+// Christmas promo: switches itself on and off by date (uses the visitor's phone date)
+var PROMO = { percent: 5, start: "2026-12-15", end: "2027-01-01", title: "🎄 5% OFF – CHRISTMAS DEALS 🎄", text: "Laptops | Desktops | Monitors | Printers | Etc. All on promo", until: "1st January 2027" };
 // ===================================
 
 var PAGE = 24, shown = PAGE, cat = "", cart = {}, mode = "", POLICY_KEY = "lh_policy_accepted";
@@ -12,12 +14,15 @@ var STUB = { style: {}, value: "", innerHTML: "", textContent: "", hidden: false
 var $ = function (id) { return document.getElementById(id) || STUB; };
 function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 function price(n) { return n + MARKUP; }
+function dateAt(s, endOfDay) { var p = s.split("-"); return endOfDay ? new Date(+p[0], +p[1] - 1, +p[2], 23, 59, 59) : new Date(+p[0], +p[1] - 1, +p[2], 0, 0, 0); }
+function promoOn() { var n = new Date(); return n >= dateAt(PROMO.start, false) && n <= dateAt(PROMO.end, true); }
+function priceNow(n) { return promoOn() ? Math.round(price(n) * (100 - PROMO.percent) / 100) : price(n); }
 function money(n) { return CURRENCY + " " + n.toLocaleString("en-US"); }
 function waLink(text) { return "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(text); }
 var BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 function imgSrc(k) { return (window.IMGS && window.IMGS[k]) || (/\.|^data:/.test(k) ? k : BLANK); }
 function onImages() { [].forEach.call(document.querySelectorAll("img[data-k]"), function (im) { var u = imgSrc(im.getAttribute("data-k")); if (u !== BLANK) im.src = u; }); }
-function labelPrice(l, n) { return esc(l) + (/\bfor$/i.test(l) ? " " : ": ") + money(price(n)); }
+function labelPrice(l, n) { return esc(l) + (/\bfor$/i.test(l) ? " " : ": ") + money(priceNow(n)); }
 
 // ---------- setup ----------
 (function init() {
@@ -37,6 +42,11 @@ function labelPrice(l, n) { return esc(l) + (/\bfor$/i.test(l) ? " " : ": ") + m
   var html = '<button class="chip on" data-cat="">All (' + PRODUCTS.length + ')</button>';
   cats.forEach(function (c) { html += '<button class="chip" data-cat="' + esc(c) + '">' + esc(c) + ' (' + counts[c] + ')</button>'; });
   $("chips").innerHTML = html;
+  if (promoOn()) {
+    var left = Math.ceil((dateAt(PROMO.end, true) - new Date()) / 86400000);
+    $("promo").innerHTML = "<strong>" + PROMO.title + "</strong><span>" + PROMO.text + "</span><em>From today to " + PROMO.until + " · " + (left <= 1 ? "Last day!" : left + " days left") + "</em>";
+    $("promo").hidden = false;
+  }
 })();
 
 render(true);
@@ -86,13 +96,14 @@ function card(p) {
   } else {
     top = '<div class="pic art">' + art(p) + '<span class="soon">Photo on request</span></div>';
   }
-  var alts = p.alts.map(function (a) { return '<p class="alt">' + (a.l ? labelPrice(a.l, a.p) : money(price(a.p))) + '</p>'; }).join("");
+  if (promoOn()) top = top.replace(/(<div class="pic[^"]*">)/, '$1<span class="badge-off">-' + PROMO.percent + '%</span>');
+  var alts = p.alts.map(function (a) { return '<p class="alt">' + (a.l ? labelPrice(a.l, a.p) : money(priceNow(a.p))) + '</p>'; }).join("");
   var more = p.more.length ? '<details><summary>Full details</summary><ul>' + p.more.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></details>" : "";
   var d = document.createElement("article");
   d.className = "card";
   d.innerHTML = top + '<div class="body">' + (p.cond ? '<span class="tag">' + esc(p.cond) + '</span>' : "") +
     '<h3>' + esc(p.name) + '</h3><p class="specs">' + esc(p.short.join(" · ")) + '</p>' + more +
-    (p.pl ? '<p class="alt">' + esc(p.pl) + '</p>' : "") + '<div class="price">' + money(price(p.price)) + '</div>' + alts +
+    (p.pl ? '<p class="alt">' + esc(p.pl) + '</p>' : "") + '<div class="price">' + money(priceNow(p.price)) + (promoOn() ? ' <s>' + money(price(p.price)) + '</s>' : '') + '</div>' + alts +
     '<button class="add" data-id="' + p.id + '">Add to order</button></div>';
   return d;
 }
@@ -114,14 +125,14 @@ function updateCart() {
   var n = 0, t = 0, html = "", msg = "Hello " + STORE_NAME + ", I would like to order:\n";
   PRODUCTS.forEach(function (p) {
     var q = cart[p.id]; if (!q) return;
-    n += q; t += q * price(p.price);
-    html += '<div class="item"><span>' + q + " × " + esc(p.name) + "<br><small>" + money(price(p.price) * q) + '</small></span><button data-rm="' + p.id + '">Remove</button></div>';
-    msg += "- " + q + " x " + p.name + " (" + money(price(p.price)) + ")\n";
+    n += q; t += q * priceNow(p.price);
+    html += '<div class="item"><span>' + q + " × " + esc(p.name) + "<br><small>" + money(priceNow(p.price) * q) + '</small></span><button data-rm="' + p.id + '">Remove</button></div>';
+    msg += "- " + q + " x " + p.name + " (" + money(priceNow(p.price)) + ")\n";
   });
   $("count").textContent = n;
   $("items").innerHTML = html || '<p style="color:var(--muted)">Your list is empty.</p>';
   $("total").textContent = money(t);
-  msg += "Total: " + money(t);
+  msg += "Total: " + money(t) + (promoOn() ? " (Christmas promo " + PROMO.percent + "% off applied)" : "");
   msg += "\n\nName: " + $("oName").value.trim() + "\n" + (mode === "delivery" ? "Delivery to: " + $("oLoc").value.trim() : "I will come to the shop to pick it up.");
   var err = orderError();
   $("wa").href = err ? "#" : waLink(msg);
