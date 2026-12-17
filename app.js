@@ -85,31 +85,36 @@ function filtered() {
   return list;
 }
 function card(p) {
-  var top;
-  if (p.imgs.length) {
-    top = '<div class="pic"><img class="main" data-k="' + p.imgs[0] + '" src="' + imgSrc(p.imgs[0]) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async"></div>';
-    if (p.imgs.length > 1) {
-      top += '<div class="thumbs">' + p.imgs.map(function (u, i) {
-        return '<img data-k="' + u + '" src="' + imgSrc(u) + '" data-i="' + i + '" data-pid="' + p.id + '" class="' + (i ? "" : "on") + '" alt="Photo ' + (i + 1) + '" loading="lazy">';
-      }).join("") + '</div>';
-    }
-  } else {
-    top = '<div class="pic art">' + art(p) + '<span class="soon">Photo on request</span></div>';
-  }
-  if (promoOn()) top = top.replace(/(<div class="pic[^"]*">)/, '$1<span class="badge-off">-' + PROMO.percent + '%</span>');
-  var alts = p.alts.map(function (a) { return '<p class="alt">' + (a.l ? labelPrice(a.l, a.p) : money(priceNow(a.p))) + '</p>'; }).join("");
-  var more = p.more.length ? '<details><summary>Full details</summary><ul>' + p.more.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></details>" : "";
+  var pic;
+  if (p.imgs.length) pic = '<div class="pic"><img class="main" data-k="' + p.imgs[0] + '" src="' + imgSrc(p.imgs[0]) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async"></div>';
+  else pic = '<div class="pic art">' + art(p) + '<span class="soon">Photo on request</span></div>';
+  if (promoOn()) pic = pic.replace(/(<div class="pic[^"]*">)/, '$1<span class="badge-off">-' + PROMO.percent + '%</span>');
   var d = document.createElement("article");
-  d.className = "card";
-  d.innerHTML = top + '<div class="body">' + (p.cond ? '<span class="tag">' + esc(p.cond) + '</span>' : "") +
-    '<h3>' + esc(p.name) + '</h3><p class="specs">' + esc(p.short.join(" · ")) + '</p>' + more +
-    (p.pl ? '<p class="alt">' + esc(p.pl) + '</p>' : "") + '<div class="price">' + money(priceNow(p.price)) + (promoOn() ? ' <s>' + money(price(p.price)) + '</s>' : '') + '</div>' + alts +
+  d.className = "card"; d.setAttribute("data-pid", p.id);
+  d.innerHTML = pic + '<div class="body">' + (p.cond ? '<span class="tag">' + esc(p.cond) + '</span>' : "") +
+    '<h3>' + esc(p.name) + '</h3><p class="specs">' + esc(p.short.slice(0, 3).join(" · ")) + '</p>' +
+    '<div class="price">' + money(priceNow(p.price)) + (promoOn() ? '<s>' + money(price(p.price)) + '</s>' : '') + '</div>' +
+    (p.alts.length ? '<p class="alt">+' + p.alts.length + ' more option' + (p.alts.length > 1 ? 's' : '') + '</p>' : '') +
     '<button class="add" data-id="' + p.id + '">Add to order</button></div>';
   return d;
 }
+function openDetail(id) {
+  var p = PRODUCTS.filter(function (x) { return String(x.id) === String(id); })[0]; if (!p) return;
+  var main = p.imgs.length ? '<div class="dmain"><img class="dimg" data-k="' + p.imgs[0] + '" src="' + imgSrc(p.imgs[0]) + '" alt="' + esc(p.name) + '"></div>' : '<div class="dmain">' + art(p) + '</div>';
+  var th = p.imgs.length > 1 ? '<div class="dthumbs">' + p.imgs.map(function (u, i) { return '<img data-k="' + u + '" data-i="' + i + '" class="' + (i ? "" : "on") + '" src="' + imgSrc(u) + '" alt="Photo ' + (i + 1) + '">'; }).join("") + '</div>' : "";
+  var alts = p.alts.map(function (a) { return '<p class="alt">' + (a.l ? labelPrice(a.l, a.p) : money(priceNow(a.p))) + '</p>'; }).join("");
+  var specs = p.more.length ? '<ul class="dspecs">' + p.more.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "";
+  $("dBody").innerHTML = main + th + (p.cond ? '<span class="tag">' + esc(p.cond) + "</span>" : "") + '<h2 class="dtitle">' + esc(p.name) + '</h2>' +
+    (p.pl ? '<p class="alt">' + esc(p.pl) + '</p>' : "") + '<div class="dprice">' + money(priceNow(p.price)) + (promoOn() ? ' <s>' + money(price(p.price)) + '</s>' : '') + '</div>' + alts + specs +
+    '<button class="add" data-id="' + p.id + '" style="width:100%">Add to order</button>';
+  $("detail").classList.add("open"); document.body.style.overflow = "hidden";
+}
+function closeDetail() { $("detail").classList.remove("open"); document.body.style.overflow = ""; }
+function addToCart(id, btn) { cart[id] = (cart[id] || 0) + 1; updateCart(); btn.textContent = "Added ✓"; setTimeout(function () { btn.textContent = "Add to order"; }, 800); }
 function render(reset) {
   if (reset) shown = PAGE;
   var list = filtered(), g = $("grid");
+  $("resultCount").textContent = list.length + " product" + (list.length === 1 ? "" : "s");
   g.innerHTML = "";
   if (!list.length) { g.innerHTML = '<div class="empty">No products match your search. Try the request box below!</div>'; return; }
   list.slice(0, shown).forEach(function (p) { g.appendChild(card(p)); });
@@ -172,18 +177,24 @@ function hidePolicy() { $("policy").classList.remove("open"); document.body.styl
 $("grid").addEventListener("click", function (e) {
   var t = e.target;
   if (t.id === "more") { shown += PAGE; render(false); return; }
-  if (t.classList.contains("main")) { $("lbImg").src = t.src; $("lb").classList.add("open"); return; }
+  var id = t.getAttribute("data-id");
+  if (id) { addToCart(id, t); return; }
+  var c = t.closest ? t.closest(".card") : null;
+  if (c) openDetail(c.getAttribute("data-pid"));
+});
+$("dBody").addEventListener("click", function (e) {
+  var t = e.target, id = t.getAttribute("data-id");
+  if (id) { addToCart(id, t); return; }
+  if (t.classList.contains("dimg")) { $("lbImg").src = t.src; $("lb").classList.add("open"); return; }
   var i = t.getAttribute("data-i");
   if (i !== null) {
-    var p = PRODUCTS.filter(function (x) { return String(x.id) === t.getAttribute("data-pid"); })[0]; if (!p) return;
-    var c = t.closest(".card"); var mi = c.querySelector(".pic img"); mi.setAttribute("data-k", p.imgs[i]); mi.removeAttribute("data-try"); mi.src = imgSrc(p.imgs[i]);
-    c.querySelectorAll(".thumbs img").forEach(function (x) { x.classList.remove("on"); });
-    t.classList.add("on"); return;
+    var k = t.getAttribute("data-k"), m = $("dBody").querySelector(".dimg");
+    m.setAttribute("data-k", k); m.src = imgSrc(k);
+    [].forEach.call($("dBody").querySelectorAll(".dthumbs img"), function (x) { x.classList.toggle("on", x === t); });
   }
-  var id = t.getAttribute("data-id"); if (!id) return;
-  cart[id] = (cart[id] || 0) + 1; updateCart();
-  t.textContent = "Added ✓"; setTimeout(function () { t.textContent = "Add to order"; }, 800);
 });
+$("dClose").onclick = closeDetail;
+$("detail").addEventListener("click", function (e) { if (e.target === $("detail")) closeDetail(); });
 $("chips").addEventListener("click", function (e) {
   var c = e.target.getAttribute("data-cat"); if (c === null) return;
   cat = c;
@@ -216,7 +227,7 @@ $("openCart").onclick = function () { $("sheet").classList.add("open"); };
 $("closeCart").onclick = function () { $("sheet").classList.remove("open"); };
 $("sheet").addEventListener("click", function (e) { if (e.target === $("sheet")) $("sheet").classList.remove("open"); });
 $("lb").addEventListener("click", function () { $("lb").classList.remove("open"); });
-document.addEventListener("keydown", function (e) { if (e.key === "Escape") { $("lb").classList.remove("open"); $("sheet").classList.remove("open"); } });
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") { $("lb").classList.remove("open"); $("sheet").classList.remove("open"); closeDetail(); } });
 [].forEach.call(document.querySelectorAll("[data-go]"), function (b) {
   b.addEventListener("click", function () { var el = $(b.getAttribute("data-go")); if (el) el.scrollIntoView({ behavior: "smooth" }); });
 });
