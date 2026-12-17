@@ -1,7 +1,7 @@
 // ====== SETTINGS (edit these) ======
 var STORE_NAME = "LaptopHub";
 var WHATSAPP = "233540441560";   // your number: country code first, no + or spaces
-var CURRENCY = "GH₵";
+var CURRENCY = "₵";
 var MARKUP = 200;                // amount added to every listed price
 var CREATOR = "Khalifa";         // shown in the footer
 // Christmas promo: switches itself on and off by date (uses the visitor's phone date)
@@ -9,6 +9,7 @@ var PROMO = { percent: 5, start: "2026-12-15", end: "2027-01-01", title: "🎄 5
 // ===================================
 
 var PAGE = 24, shown = PAGE, cat = "", cart = {}, mode = "", POLICY_KEY = "lh_policy_accepted";
+var CARTSVG = '<svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 10.5a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 8H6"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg>';
 var ICONS = {"Laptops":"💻","Phones":"📱","Monitors":"🖥️","Projectors":"📽️","Networking":"📶","Printers & Scanners":"🖨️","Power & UPS":"🔋","Watches":"⌚","Parts & Storage":"💾","Desktops & All-in-One":"🖥️"};
 var STUB = { style: {}, value: "", innerHTML: "", textContent: "", hidden: false, classList: { add: function () {}, remove: function () {}, toggle: function () {} }, addEventListener: function () {}, appendChild: function () {}, setAttribute: function () {}, getAttribute: function () { return null; }, querySelector: function () { return STUB; }, querySelectorAll: function () { return []; }, focus: function () {}, scrollIntoView: function () {} };
 var $ = function (id) { return document.getElementById(id) || STUB; };
@@ -17,7 +18,7 @@ function price(n) { return n + MARKUP; }
 function dateAt(s, endOfDay) { var p = s.split("-"); return endOfDay ? new Date(+p[0], +p[1] - 1, +p[2], 23, 59, 59) : new Date(+p[0], +p[1] - 1, +p[2], 0, 0, 0); }
 function promoOn() { var n = new Date(); return n >= dateAt(PROMO.start, false) && n <= dateAt(PROMO.end, true); }
 function priceNow(n) { return promoOn() ? Math.round(price(n) * (100 - PROMO.percent) / 100) : price(n); }
-function money(n) { return CURRENCY + " " + n.toLocaleString("en-US"); }
+function money(n) { return CURRENCY + n.toLocaleString("en-US"); }
 function waLink(text) { return "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(text); }
 var BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 function imgSrc(k) { return (window.IMGS && window.IMGS[k]) || (/\.|^data:/.test(k) ? k : BLANK); }
@@ -42,6 +43,11 @@ function labelPrice(l, n) { return esc(l) + (/\bfor$/i.test(l) ? " " : ": ") + m
   var html = '<button class="chip on" data-cat="">All (' + PRODUCTS.length + ')</button>';
   cats.forEach(function (c) { html += '<button class="chip" data-cat="' + esc(c) + '">' + esc(c) + ' (' + counts[c] + ')</button>'; });
   $("chips").innerHTML = html;
+  var mh = '<button class="mitem" data-cat="">All products <span>' + PRODUCTS.length + '</span></button>';
+  cats.forEach(function (c) { mh += '<button class="mitem" data-cat="' + esc(c) + '">' + esc(c) + ' <span>' + counts[c] + '</span></button>'; });
+  $("mCats").innerHTML = mh;
+  $("navChat").href = waLink("Hello " + STORE_NAME + ", I’d like to ask about a product.");
+  $("mChat").href = $("navChat").href;
   if (promoOn()) {
     var left = Math.ceil((dateAt(PROMO.end, true) - new Date()) / 86400000);
     $("promo").innerHTML = "<strong>" + PROMO.title + "</strong><span>" + PROMO.text + "</span><em>From today to " + PROMO.until + " · " + (left <= 1 ? "Last day!" : left + " days left") + "</em>";
@@ -86,16 +92,19 @@ function filtered() {
 }
 function card(p) {
   var pic;
-  if (p.imgs.length) pic = '<div class="pic"><img class="main" data-k="' + p.imgs[0] + '" src="' + imgSrc(p.imgs[0]) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async"></div>';
-  else pic = '<div class="pic art">' + art(p) + '<span class="soon">Photo on request</span></div>';
-  if (promoOn()) pic = pic.replace(/(<div class="pic[^"]*">)/, '$1<span class="badge-off">-' + PROMO.percent + '%</span>');
+  if (p.imgs.length) pic = '<div class="pic"><img class="main" data-k="' + p.imgs[0] + '" src="' + imgSrc(p.imgs[0]) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async">';
+  else pic = '<div class="pic art">' + art(p) + '<span class="soon">Photo on request</span>';
+  if (promoOn()) pic += '<span class="badge-off">-' + PROMO.percent + '%</span>';
+  if (p.cond) pic += '<span class="cond">' + esc(p.cond) + '</span>';
+  pic += '</div>';
+  var save = price(p.price) - priceNow(p.price);
   var d = document.createElement("article");
   d.className = "card"; d.setAttribute("data-pid", p.id);
-  d.innerHTML = pic + '<div class="body">' + (p.cond ? '<span class="tag">' + esc(p.cond) + '</span>' : "") +
-    '<h3>' + esc(p.name) + '</h3><p class="specs">' + esc(p.short.slice(0, 3).join(" · ")) + '</p>' +
-    '<div class="price">' + money(priceNow(p.price)) + (promoOn() ? '<s>' + money(price(p.price)) + '</s>' : '') + '</div>' +
-    (p.alts.length ? '<p class="alt">+' + p.alts.length + ' more option' + (p.alts.length > 1 ? 's' : '') + '</p>' : '') +
-    '<button class="add" data-id="' + p.id + '">Add to order</button></div>';
+  d.innerHTML = pic + '<div class="body"><h3>' + esc(p.name) + '</h3><p class="specs">' + esc(p.short.slice(0, 3).join(" · ")) + '</p>' +
+    '<div class="pbar"><div class="pcol"><div class="price">' + money(priceNow(p.price)) + (promoOn() ? '<s>' + money(price(p.price)) + '</s>' : '') + '</div>' +
+    (promoOn() && save > 0 ? '<div class="save">You save ' + money(save) + '</div>' : '') +
+    (p.alts.length ? '<div class="alt">+' + p.alts.length + ' more option' + (p.alts.length > 1 ? 's' : '') + '</div>' : '') +
+    '</div><button class="addbtn" data-id="' + p.id + '" aria-label="Add to order">' + CARTSVG + '</button></div></div>';
   return d;
 }
 function openDetail(id) {
@@ -110,7 +119,8 @@ function openDetail(id) {
   $("detail").classList.add("open"); document.body.style.overflow = "hidden";
 }
 function closeDetail() { $("detail").classList.remove("open"); document.body.style.overflow = ""; }
-function addToCart(id, btn) { cart[id] = (cart[id] || 0) + 1; updateCart(); btn.textContent = "Added ✓"; setTimeout(function () { btn.textContent = "Add to order"; }, 800); }
+function toast(m) { var t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(function () { t.classList.remove("show"); }, 1300); }
+function addToCart(id, btn) { cart[id] = (cart[id] || 0) + 1; updateCart(); toast("Added to order ✓"); }
 function render(reset) {
   if (reset) shown = PAGE;
   var list = filtered(), g = $("grid");
@@ -134,7 +144,7 @@ function updateCart() {
     html += '<div class="item"><span>' + q + " × " + esc(p.name) + "<br><small>" + money(priceNow(p.price) * q) + '</small></span><button data-rm="' + p.id + '">Remove</button></div>';
     msg += "- " + q + " x " + p.name + " (" + money(priceNow(p.price)) + ")\n";
   });
-  $("count").textContent = n;
+  $("count").textContent = n; $("count2").textContent = n;
   $("items").innerHTML = html || '<p style="color:var(--muted)">Your list is empty.</p>';
   $("total").textContent = money(t);
   msg += "Total: " + money(t) + (promoOn() ? " (Christmas promo " + PROMO.percent + "% off applied)" : "");
@@ -177,8 +187,8 @@ function hidePolicy() { $("policy").classList.remove("open"); document.body.styl
 $("grid").addEventListener("click", function (e) {
   var t = e.target;
   if (t.id === "more") { shown += PAGE; render(false); return; }
-  var id = t.getAttribute("data-id");
-  if (id) { addToCart(id, t); return; }
+  var ab = t.closest ? t.closest("[data-id]") : null;
+  if (ab) { addToCart(ab.getAttribute("data-id"), ab); return; }
   var c = t.closest ? t.closest(".card") : null;
   if (c) openDetail(c.getAttribute("data-pid"));
 });
@@ -195,12 +205,25 @@ $("dBody").addEventListener("click", function (e) {
 });
 $("dClose").onclick = closeDetail;
 $("detail").addEventListener("click", function (e) { if (e.target === $("detail")) closeDetail(); });
-$("chips").addEventListener("click", function (e) {
-  var c = e.target.getAttribute("data-cat"); if (c === null) return;
+function setCat(c) {
   cat = c;
-  [].forEach.call($("chips").children, function (x) { x.classList.toggle("on", x === e.target); });
+  [].forEach.call($("chips").children, function (x) { x.classList.toggle("on", x.getAttribute("data-cat") === c); });
   render(true);
+}
+function openMenu() { $("menu").classList.add("open"); document.body.style.overflow = "hidden"; }
+function closeMenu() { $("menu").classList.remove("open"); document.body.style.overflow = ""; }
+$("chips").addEventListener("click", function (e) { var c = e.target.getAttribute("data-cat"); if (c !== null) setCat(c); });
+$("mCats").addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest("[data-cat]") : null; if (!b) return;
+  setCat(b.getAttribute("data-cat")); closeMenu(); $("shop").scrollIntoView({ behavior: "smooth" });
 });
+$("openMenu").onclick = openMenu; $("mClose").onclick = closeMenu;
+$("menu").addEventListener("click", function (e) { if (e.target === $("menu")) closeMenu(); });
+$("mPolicy").onclick = function () { closeMenu(); showPolicy(true); };
+[].forEach.call(document.querySelectorAll("[data-menu]"), function (b) { b.addEventListener("click", closeMenu); });
+$("navCats").onclick = openMenu;
+$("navCart").onclick = function () { $("sheet").classList.add("open"); };
+$("navHome").onclick = function () { $("q").value = ""; setCat(""); window.scrollTo(0, 0); };
 $("items").addEventListener("click", function (e) {
   var id = e.target.getAttribute("data-rm"); if (!id) return;
   cart[id]--; if (cart[id] <= 0) delete cart[id]; updateCart();
@@ -227,7 +250,7 @@ $("openCart").onclick = function () { $("sheet").classList.add("open"); };
 $("closeCart").onclick = function () { $("sheet").classList.remove("open"); };
 $("sheet").addEventListener("click", function (e) { if (e.target === $("sheet")) $("sheet").classList.remove("open"); });
 $("lb").addEventListener("click", function () { $("lb").classList.remove("open"); });
-document.addEventListener("keydown", function (e) { if (e.key === "Escape") { $("lb").classList.remove("open"); $("sheet").classList.remove("open"); closeDetail(); } });
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") { $("lb").classList.remove("open"); $("sheet").classList.remove("open"); closeDetail(); closeMenu(); } });
 [].forEach.call(document.querySelectorAll("[data-go]"), function (b) {
   b.addEventListener("click", function () { var el = $(b.getAttribute("data-go")); if (el) el.scrollIntoView({ behavior: "smooth" }); });
 });
