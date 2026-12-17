@@ -41,22 +41,18 @@ window.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="SC
 
 <section class="hero">
   <h1>Quality laptops &amp; tech, honest prices.</h1>
-  <p>Browse laptops and other products, then send your order on WhatsApp.</p>
-  <div class="badges"><span>💻 Wide selection</span><span>💬 Order on WhatsApp</span><span>🔎 Request any product</span></div>
-  <div class="cta">
-    <button class="btn p" data-go="shop">Browse products</button>
-    <button class="btn s" data-go="request">Request a product</button>
-  </div>
+  <p>Browse, then order on WhatsApp. <button class="link" data-go="request">Can’t find it? Request a product</button></p>
 </section>
 
-<div class="chips" id="chips"></div>
 <div class="tools" id="shop">
   <input id="q" type="search" placeholder="Search brand, model or specs…">
-  <div class="row">
+  <div class="chips" id="chips"></div>
+  <div class="row3">
     <select id="brand"><option value="">All brands</option></select>
-    <select id="cond"><option value="">Any condition</option></select>
+    <select id="cond"><option value="">Condition</option></select>
+    <select id="sort"><option value="">Featured</option><option value="lo">Lowest price</option><option value="hi">Highest price</option></select>
   </div>
-  <select id="sort"><option value="">Sort: Featured</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option></select>
+  <p class="count" id="resultCount"></p>
 </div>
 
 <main class="grid" id="grid"></main>
@@ -76,6 +72,11 @@ window.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="SC
   <div class="credit">Website created by <span id="creator">Khalifa</span></div>
   <div><button id="openPolicy">Policy &amp; Privacy</button></div>
 </footer>
+
+<div class="overlay" id="detail"><div class="panel">
+  <button class="close" id="dClose" aria-label="Close">×</button>
+  <div id="dBody"></div>
+</div></div>
 
 <div class="overlay" id="sheet"><div class="panel">
   <button class="close" id="closeCart" aria-label="Close">×</button>
